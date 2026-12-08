@@ -6,7 +6,9 @@ from embeddings import get_embedding
 from database import (
     initialize_database,
     save_cache,
-    load_all_cache
+    load_all_cache,
+    update_cache,
+    delete_cache
 )
 
 
@@ -41,10 +43,8 @@ class SemanticCache:
 
         for record in records:
 
-            embedding = record["embedding"]
-
             embedding = np.asarray(
-                embedding,
+                record["embedding"],
                 dtype=np.float32
             ).reshape(1, -1)
 
@@ -55,7 +55,6 @@ class SemanticCache:
                 "answer": record["answer"]
             })
 
-        # Combine all embeddings
         embeddings = np.vstack(embeddings)
 
         # Normalize vectors for cosine similarity
@@ -153,3 +152,91 @@ class SemanticCache:
             "answer": None,
             "similarity": similarity
         }
+
+
+    # Rebuild FAISS index after deletion
+    def rebuild_index(self):
+
+        # Create a fresh FAISS index
+        self.index = faiss.IndexFlatIP(384)
+
+        # Clear existing entries
+        self.entries = []
+
+        # Load remaining database records
+        records = load_all_cache()
+
+        if not records:
+
+            print("No cache records available.")
+
+            return
+
+        embeddings = []
+
+        for record in records:
+
+            embedding = np.asarray(
+                record["embedding"],
+                dtype=np.float32
+            ).reshape(1, -1)
+
+            embeddings.append(embedding)
+
+            self.entries.append({
+                "question": record["question"],
+                "answer": record["answer"]
+            })
+
+        embeddings = np.vstack(embeddings)
+
+        # Normalize embeddings
+        faiss.normalize_L2(embeddings)
+
+        # Add remaining records to FAISS
+        self.index.add(embeddings)
+
+        print(f"FAISS index rebuilt with {len(self.entries)} records.")
+
+
+    # Update an existing cache answer
+    def update(self, question, new_answer):
+
+        updated = update_cache(
+            question,
+            new_answer
+        )
+
+        if not updated:
+
+            return False
+
+        # Update answer in memory
+        for entry in self.entries:
+
+            if entry["question"] == question:
+
+                entry["answer"] = new_answer
+
+                break
+
+        print("Cache updated successfully.")
+
+        return True
+
+
+    # Delete an existing cache record
+    def delete(self, question):
+
+        deleted = delete_cache(question)
+
+        if not deleted:
+
+            return False
+
+        # Rebuild FAISS after deletion
+        self.rebuild_index()
+
+        print("Cache deleted successfully.")
+
+        return True

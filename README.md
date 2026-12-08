@@ -1,165 +1,127 @@
 # Semantic Cache for LLM Applications
 
-**A Semantic Caching System to Optimize Large Language Model (LLM) API Usage**
+## Overview
 
-## 1. Project Overview
+Semantic Cache is a Python-based project designed to reduce redundant Large Language Model (LLM) API calls by storing and retrieving responses based on semantic similarity.
 
-Semantic Cache is a Python-based caching system designed to reduce redundant API calls in Large Language Model (LLM) applications.
+Instead of relying on exact text matching, the application generates sentence embeddings and uses FAISS to identify semantically similar questions. If a matching response is found, it is retrieved from the cache. Otherwise, a new response is generated using the Gemini API and stored in an SQLite database.
 
-Traditional caching systems rely on exact query matching. Semantic caching uses vector embeddings to identify questions with similar meanings, even when they are expressed differently.
+## Features
 
-The system converts user queries into numerical embeddings using Sentence Transformers and performs similarity searches using FAISS. If a sufficiently similar query exists in the cache, the previously stored response is returned. Otherwise, a new response is generated using the Gemini API and stored for future retrieval.
+- **Semantic Search:** Identifies similar questions using sentence embeddings.
+- **FAISS Integration:** Performs efficient vector similarity search.
+- **LLM Integration:** Generates responses using the Google Gemini API.
+- **SQLite Persistence:** Stores questions, answers, and embeddings.
+- **Cache HIT/MISS:** Determines whether an existing response can be reused.
+- **Duplicate Handling:** Prevents duplicate question entries.
+- **Cache Update:** Updates existing cached answers.
+- **Cache Delete:** Removes cached entries and rebuilds the FAISS index.
+- **Persistent Storage:** Loads previously stored cache records when the application starts.
 
-## 2. Key Features
+## Technologies Used
 
-- **Semantic Similarity Search:** Identifies semantically similar queries using vector embeddings.
-- **FAISS Integration:** Performs efficient similarity searches over stored embeddings.
-- **LLM Integration:** Uses the Gemini API to generate responses for cache misses.
-- **Persistent Storage:** Stores questions, answers and embeddings using SQLite.
-- **Cache Hit and Miss Handling:** Determines whether to retrieve an existing response or generate a new one.
-- **Duplicate Prevention:** Prevents duplicate questions from being inserted into the database.
-- **Similarity Threshold:** Controls the minimum similarity required to consider a query a cache hit.
+- Python
+- Sentence Transformers
+- FAISS
+- NumPy
+- SQLite
+- Google Gemini API
+- python-dotenv
 
-## 3. Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python | Core programming language |
-| Sentence Transformers | Text embedding generation |
-| all-MiniLM-L6-v2 | Pre-trained embedding model |
-| FAISS | Vector similarity search |
-| SQLite | Persistent cache storage |
-| Gemini API | LLM response generation |
-| NumPy | Numerical operations |
-| Streamlit | Application interface |
-
-## 4. System Architecture
-
-The application follows this workflow:
-
-1. User submits a question.
-2. The question is converted into a vector embedding.
-3. FAISS searches for similar questions in the cache.
-4. The similarity score is compared against a predefined threshold.
-5. If a match is found (Cache HIT), the stored response is returned.
-6. If no match is found (Cache MISS), the Gemini API generates a new response.
-7. The question, generated response and embedding are stored in SQLite and the FAISS index.
-
-## 5. Project Structure
+## Project Structure
 
 ```text
 semantic-cache-llm/
 │
-├── app.py
+├── data/
+│   └── semantic_cache.db
+│
+├── embeddings.py
 ├── cache.py
 ├── database.py
-├── embeddings.py
 ├── llm.py
-├── metrics.py
-├── pipeline.py
 │
-├── test_cache.py
-├── test_database.py
-├── test_embeddings.py
-├── test_llm.py
+├── test_duplicate.py
 ├── test_persistence.py
+├── test_pipeline.py
+├── test_update_delete.py
 │
-├── requirements.txt
-├── .env.example
+├── .env
 ├── .gitignore
 └── README.md
 ```
 
-## 6. Installation and Setup
+## How It Works
 
-### Prerequisites
+1. The user submits a question.
+2. The sentence-transformer model converts the question into a 384-dimensional embedding.
+3. FAISS searches for semantically similar cached questions.
+4. If similarity exceeds the configured threshold (0.70), the cached answer is returned.
+5. If no match is found, the Gemini API generates a new response.
+6. The question, answer, and embedding are stored in SQLite.
+7. Existing cache entries can also be updated or deleted.
 
-- Python 3.10 or above
-- Git
-- Gemini API Key
+## Installation
 
-### Step 1: Clone the Repository
+Clone the repository:
 
 ```bash
 git clone https://github.com/renukarandhir/semantic-cache-llm.git
-```
-
-### Step 2: Navigate to the Project Directory
-
-```bash
 cd semantic-cache-llm
 ```
 
-### Step 3: Create a Virtual Environment
+Create a virtual environment:
 
 ```bash
 python -m venv venv
 ```
 
-Activate the environment:
+Activate the environment on Windows:
 
-**Windows:**
 ```bash
 venv\Scripts\activate
 ```
 
-### Step 4: Install Dependencies
+Install dependencies:
 
 ```bash
-pip install -r requirements.txt
+pip install sentence-transformers faiss-cpu numpy python-dotenv google-genai
 ```
 
-### Step 5: Configure Environment Variables
+## Environment Configuration
 
-Create a `.env` file in the project root directory.
-
-Add your Gemini API key:
+Create a `.env` file in the project root:
 
 ```env
-GEMINI_API_KEY=your_gemini_api_key
+GEMINI_API_KEY=your_api_key_here
 ```
 
-Replace the placeholder with your actual API key. Do not commit the `.env` file to GitHub.
+Replace the placeholder with your Gemini API key.
 
-## 7. Testing
+## Running the Project
 
-The project includes separate test files for validating individual components:
+Run the main pipeline test:
 
 ```bash
-python test_embeddings.py
-python test_cache.py
-python test_database.py
-python test_llm.py
-python test_persistence.py
+python test_pipeline.py
 ```
 
-These tests cover embedding generation, cache operations, database functionality, LLM integration and cache persistence.
+Run the Update/Delete functionality test:
 
-## 8. Current Development Status
+```bash
+python test_update_delete.py
+```
 
-**Status: Work in Progress**
+## Future Enhancements
 
-The core semantic caching pipeline, embedding generation, FAISS similarity search, SQLite persistence and Gemini API integration have been implemented.
+- Streamlit-based user interface
+- FastAPI integration
+- Cache performance monitoring
+- Configurable similarity thresholds
+- Support for additional LLM providers
 
-Further development and testing are ongoing to improve functionality, reliability and application performance.
+## Author
 
-## 9. Future Enhancements
+Renuka Randhir
 
-- Improve cache retrieval accuracy.
-- Add detailed cache performance metrics.
-- Implement cache expiration and eviction strategies.
-- Enhance the application interface.
-- Evaluate API cost and response-time improvements.
-- Improve error handling and scalability.
-
-## 10. Author
-
-**Renuka Randhir**
-
-B.E. Artificial Intelligence and Data Science
-
-[GitHub](https://github.com/renukarandhir)
-
----
-
-*This project is developed as a practical exploration of semantic caching, vector similarity search and optimization techniques for LLM applications.*
+GitHub: https://github.com/renukarandhir
