@@ -28,6 +28,7 @@ class SemanticCache:
         # Load previously saved records
         self.load_existing_cache()
 
+
     def load_existing_cache(self):
 
         records = load_all_cache()
@@ -65,9 +66,10 @@ class SemanticCache:
 
         print(f"Loaded {len(self.entries)} cache records.")
 
+
     def add(self, question, answer):
 
-        # Generate embedding
+        # Step 1: Generate embedding
         embedding = get_embedding(question)
 
         embedding = np.asarray(
@@ -75,26 +77,36 @@ class SemanticCache:
             dtype=np.float32
         ).reshape(1, -1)
 
-        # Normalize embedding
+        # Step 2: Normalize embedding
         faiss.normalize_L2(embedding)
 
-        # Save to SQLite
-        save_cache(
+        # Step 3: Save to SQLite
+        saved = save_cache(
             question,
             answer,
             embedding[0]
         )
 
-        # Add to FAISS
+        # Step 4: Check duplicate
+        if not saved:
+
+            print("Cache already exists. Not adding to FAISS.")
+
+            return False
+
+        # Step 5: Add embedding to FAISS
         self.index.add(embedding)
 
-        # Store question and answer in memory
+        # Step 6: Store question and answer
         self.entries.append({
             "question": question,
             "answer": answer
         })
 
         print("Cache record added successfully.")
+
+        return True
+
 
     def search(self, query):
 
