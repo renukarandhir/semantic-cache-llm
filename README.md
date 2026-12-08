@@ -39,4 +39,127 @@ The application follows this workflow:
 
 1. User submits a question.
 2. The question is converted into a vector embedding.
-3. FAISS
+3. FAISS searches for similar questions in the cache.
+4. The similarity score is compared against a predefined threshold.
+5. If a match is found (Cache HIT), the stored response is returned.
+6. If no match is found (Cache MISS), the Gemini API generates a new response.
+7. The question, generated response and embedding are stored in SQLite and the FAISS index.
+
+## 5. Project Structure
+
+```text
+semantic-cache-llm/
+│
+├── app.py
+├── cache.py
+├── database.py
+├── embeddings.py
+├── llm.py
+├── metrics.py
+├── pipeline.py
+│
+├── test_cache.py
+├── test_database.py
+├── test_embeddings.py
+├── test_llm.py
+├── test_persistence.py
+│
+├── requirements.txt
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+## 6. Installation and Setup
+
+### Prerequisites
+
+- Python 3.10 or above
+- Git
+- Gemini API Key
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/renukarandhir/semantic-cache-llm.git
+```
+
+### Step 2: Navigate to the Project Directory
+
+```bash
+cd semantic-cache-llm
+```
+
+### Step 3: Create a Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+Activate the environment:
+
+**Windows:**
+```bash
+venv\Scripts\activate
+```
+
+### Step 4: Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Step 5: Configure Environment Variables
+
+Create a `.env` file in the project root directory.
+
+Add your Gemini API key:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+Replace the placeholder with your actual API key. Do not commit the `.env` file to GitHub.
+
+## 7. Testing
+
+The project includes separate test files for validating individual components:
+
+```bash
+python test_embeddings.py
+python test_cache.py
+python test_database.py
+python test_llm.py
+python test_persistence.py
+```
+
+These tests cover embedding generation, cache operations, database functionality, LLM integration and cache persistence.
+
+## 8. Current Development Status
+
+**Status: Work in Progress**
+
+The core semantic caching pipeline, embedding generation, FAISS similarity search, SQLite persistence and Gemini API integration have been implemented.
+
+Further development and testing are ongoing to improve functionality, reliability and application performance.
+
+## 9. Future Enhancements
+
+- Improve cache retrieval accuracy.
+- Add detailed cache performance metrics.
+- Implement cache expiration and eviction strategies.
+- Enhance the application interface.
+- Evaluate API cost and response-time improvements.
+- Improve error handling and scalability.
+
+## 10. Author
+
+**Renuka Randhir**
+
+B.E. Artificial Intelligence and Data Science
+
+[GitHub](https://github.com/renukarandhir)
+
+---
+
+*This project is developed as a practical exploration of semantic caching, vector similarity search and optimization techniques for LLM applications.*
