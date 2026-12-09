@@ -1,77 +1,132 @@
-# Semantic Cache for LLM Applications
+# 🧠 Semantic Cache for LLM Applications
 
-## Overview
+A Python-based semantic caching system that reduces redundant Large Language Model (LLM) API calls by retrieving previously generated responses using semantic similarity.
 
-Semantic Cache is a Python-based project designed to reduce redundant Large Language Model (LLM) API calls by storing and retrieving responses based on semantic similarity.
+**Live Demo:** https://semantic-cache-ai.streamlit.app/
 
-Instead of relying on exact text matching, the application generates sentence embeddings and uses FAISS to identify semantically similar questions. If a matching response is found, it is retrieved from the cache. Otherwise, a new response is generated using the Google Gemini API and stored in an SQLite database.
+**GitHub Repository:** https://github.com/renukarandhir/semantic-cache-llm
 
-The project also includes a Streamlit-based web interface that allows users to interact with the semantic cache and manage stored records.
+---
 
-## Features
+## 🚀 Overview
 
-- **Semantic Search:** Identifies similar questions using sentence embeddings.
-- **FAISS Integration:** Performs efficient vector similarity search.
-- **LLM Integration:** Generates responses using the Google Gemini API.
-- **SQLite Persistence:** Stores questions, answers, and embeddings.
-- **Cache HIT/MISS:** Determines whether an existing response can be reused.
-- **Duplicate Handling:** Prevents duplicate question entries.
-- **Cache Update:** Updates existing cached answers.
-- **Cache Delete:** Removes cached entries and rebuilds the FAISS index.
-- **Persistent Storage:** Loads previously stored cache records when the application starts.
-- **Streamlit Web Interface:** Provides an interactive interface for submitting questions and viewing answers.
-- **Cache Management Dashboard:** Displays and manages stored cache records.
-- **Search Cache Records:** Searches stored questions and answers using keywords.
-- **Response Time Monitoring:** Measures Gemini response time and total processing time.
+Semantic Cache improves LLM response efficiency by identifying semantically similar user queries instead of relying on exact text matching.
 
-## Technologies Used
+The application converts questions into vector embeddings using Sentence Transformers and searches for similar queries using FAISS.
 
-- Python
-- Sentence Transformers
-- FAISS
-- NumPy
-- SQLite
-- Google Gemini API
-- python-dotenv
-- Streamlit
+- **Cache HIT:** Retrieves an existing answer from the cache.
+- **Cache MISS:** Generates a new response using the Google Gemini API and stores it for future retrieval.
 
-## Project Structure
+The application includes a Streamlit dashboard for interacting with the system and managing cached responses.
+
+## ✨ Key Features
+
+- Semantic similarity-based question matching.
+- Sentence Transformers for text embeddings.
+- FAISS vector similarity search.
+- Configurable similarity threshold.
+- Gemini API integration for new responses.
+- SQLite database for cache persistence.
+- Duplicate question prevention.
+- Cache record update and delete operations.
+- Automatic FAISS index synchronization.
+- Cache search and management dashboard.
+- Cache HIT/MISS performance analytics.
+- Response time monitoring.
+- Light and Dark mode interface.
+
+## 🛠️ Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core development |
+| Sentence Transformers | Text embeddings |
+| FAISS | Vector similarity search |
+| NumPy | Numerical operations |
+| SQLite | Database storage |
+| Google Gemini API | LLM response generation |
+| Streamlit | Web application |
+
+## ⚙️ System Architecture
+
+1. User submits a question through the Streamlit interface.
+2. Sentence Transformer converts the question into a 384-dimensional embedding.
+3. FAISS searches for semantically similar cached questions.
+4. The similarity score is compared against the configured threshold (0.70).
+5. On a Cache HIT, the previously stored answer is retrieved.
+6. On a Cache MISS, Gemini generates a new response.
+7. The question, answer and embedding are stored in SQLite.
+8. The FAISS index is maintained in synchronization with cache records.
+
+## 📊 Application Modules
+
+### 1. Ask Questions
+- Submit natural-language questions.
+- View Cache HIT or Cache MISS status.
+- Retrieve cached responses or generate new Gemini responses.
+- Monitor response time and similarity score.
+
+### 2. Cache Management
+- View stored cache records.
+- Search questions and answers.
+- Expand long answers when required.
+- Update existing records.
+- Delete selected records.
+
+### 3. Performance Analytics
+- Total query count.
+- Cache HIT and MISS counts.
+- Cache hit rate.
+- Gemini API calls saved.
+- Average Gemini response time.
+- Performance charts.
+
+### 4. User Interface
+- Light and Dark themes.
+- Responsive Streamlit dashboard.
+- Compact cache previews with expandable answers.
+
+## 🖥️ Screenshots
+
+Screenshots of the deployed application will be added here.
+
+| Ask Questions | Cache Management |
+|---|---|
+| Add `screenshots/ask-questions.png` | Add `screenshots/cache-management.png` |
+
+| Performance Analytics | Dark Mode |
+|---|---|
+| Add `screenshots/analytics.png` | Add `screenshots/dark-mode.png` |
+
+## 📁 Project Structure
 
 ```text
 semantic-cache-llm/
 │
-├── data/
-│   └── semantic_cache.db
-│
 ├── app.py
-├── embeddings.py
 ├── cache.py
+├── embeddings.py
 ├── database.py
 ├── llm.py
+├── metrics.py
+├── pipeline.py
 │
+├── test_cache.py
+├── test_database.py
 ├── test_duplicate.py
+├── test_embeddings.py
+├── test_llm.py
 ├── test_persistence.py
 ├── test_pipeline.py
 ├── test_update_delete.py
 │
-├── .env
+├── requirements.txt
+├── .env.example
 ├── .gitignore
 └── README.md
 ```
 
-## How It Works
-
-1. The user submits a question through the Streamlit interface.
-2. The Sentence Transformer model converts the question into a 384-dimensional embedding.
-3. FAISS searches for semantically similar cached questions.
-4. If the similarity score exceeds the configured threshold (0.70), the cached answer is retrieved.
-5. If no sufficiently similar question is found, the Google Gemini API generates a new response.
-6. The question, answer, and embedding are stored in the SQLite database.
-7. The application retrieves previously stored records when initialized.
-8. Users can view, search, update, and delete cached records through the Cache Management Dashboard.
-9. When a record is deleted, the FAISS index is rebuilt to maintain synchronization with the database.
-
-## Installation
+## 💻 Installation and Setup
 
 ### 1. Clone the Repository
 
@@ -87,9 +142,9 @@ cd semantic-cache-llm
 python -m venv venv
 ```
 
-### 3. Activate the Virtual Environment
+### 3. Activate the Environment
 
-For Windows:
+Windows:
 
 ```bash
 venv\Scripts\activate
@@ -98,92 +153,57 @@ venv\Scripts\activate
 ### 4. Install Dependencies
 
 ```bash
-pip install sentence-transformers faiss-cpu numpy python-dotenv google-genai streamlit
+pip install -r requirements.txt
 ```
 
-## Environment Configuration
+### 5. Configure Environment Variables
 
 Create a `.env` file in the project root directory.
-
-Add your Google Gemini API key:
 
 ```env
 GEMINI_API_KEY=your_api_key_here
 ```
 
-Replace the placeholder with your actual API key.
+Keep your API key private. Never upload your actual `.env` file to GitHub.
 
-**Note:** Keep your `.env` file private. Do not upload API keys to GitHub.
-
-## Running the Project
-
-### 1. Run the Streamlit Application
-
-Start the web application using:
+### 6. Run the Application
 
 ```bash
 streamlit run app.py
 ```
 
-The application will open in your default browser.
+## 🧪 Testing
 
-### 2. Ask Questions
-
-- Enter a question in the input box.
-- The application searches the existing semantic cache.
-- If a matching response is found, it displays CACHE HIT.
-- Otherwise, it displays CACHE MISS and generates a new response using Gemini.
-- Newly generated responses are stored in SQLite.
-
-### 3. Manage Cache Records
-
-Open the **Cache Management** tab to:
-
-- View all stored questions and answers.
-- Search cache records using keywords.
-- Update existing cached answers.
-- Delete selected cache records.
-- Refresh the dashboard to view the latest records.
-
-## Testing
-
-The project includes individual test scripts for validating different functionalities.
-
-Run the main pipeline test:
+The project includes individual test scripts for validating core functionality.
 
 ```bash
-python test_pipeline.py
-```
-
-Test duplicate prevention:
-
-```bash
+python test_embeddings.py
+python test_cache.py
+python test_database.py
 python test_duplicate.py
-```
-
-Test database persistence:
-
-```bash
 python test_persistence.py
-```
-
-Test cache update and delete functionality:
-
-```bash
+python test_pipeline.py
 python test_update_delete.py
 ```
 
-## Future Enhancements
+## 🌐 Deployment
 
-- Cache HIT/MISS analytics dashboard.
-- API cost and usage tracking.
-- Cache performance visualization.
-- Configurable similarity thresholds.
+The application is deployed using Streamlit Community Cloud.
+
+**Live Application:** https://semantic-cache-ai.streamlit.app/
+
+## 🔮 Future Improvements
+
+- API cost estimation and optimization.
+- Support for multiple LLM providers.
+- Advanced cache eviction strategies.
+- Persistent analytics across application sessions.
 - FastAPI integration.
-- Support for additional LLM providers.
 
-## Author
+## 👩‍💻 Author
 
 **Renuka Randhir**
 
 GitHub: https://github.com/renukarandhir
+
+LinkedIn: Add your LinkedIn profile URL here.
