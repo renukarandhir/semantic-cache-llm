@@ -1,7 +1,7 @@
 
 # 🧠 Semantic Cache for LLM Applications
 
-A Python-based semantic caching system that improves LLM application efficiency by retrieving previously generated responses using semantic similarity, reducing redundant API calls and response generation time.
+A Python-based semantic caching system that improves LLM application efficiency by retrieving previously generated responses using semantic similarity. It reduces redundant API calls, avoids unnecessary response generation, and improves response time.
 
 <p align="center">
   <a href="https://semantic-cache-ai.streamlit.app/">
@@ -17,7 +17,7 @@ A Python-based semantic caching system that improves LLM application efficiency 
 
 ## 📌 Overview
 
-Traditional caching systems rely on exact text matching, which means slightly different versions of the same question may trigger unnecessary LLM API calls.
+Traditional caching systems rely on exact text matching, meaning slightly different versions of the same question may trigger unnecessary LLM API calls.
 
 This project implements **Semantic Caching** to identify similar questions based on their meaning rather than their exact wording.
 
@@ -26,9 +26,9 @@ It uses Sentence Transformers to generate text embeddings and FAISS to perform e
 When a user submits a question:
 
 - **Cache HIT:** Retrieves a previously generated answer when a sufficiently similar question exists.
-- **Cache MISS:** Generates a new response using Google Gemini API and stores it for future use.
+- **Cache MISS:** Generates a new response using the Google Gemini API and stores it for future use.
 
-The application also provides an interactive Streamlit dashboard to monitor performance and manage cached records.
+The application also provides an interactive Streamlit dashboard for cache management and performance monitoring.
 
 ## ✨ Key Features
 
@@ -58,39 +58,39 @@ The application also provides an interactive Streamlit dashboard to monitor perf
 ## 🏗️ System Architecture
 
 ```text
-             User Question
-                   |
-                   v
-          Streamlit Interface
-                   |
-                   v
-          Generate Embedding
-          (Sentence Transformers)
-                   |
-                   v
-             FAISS Search
-                   |
-                   v
-          Similarity Comparison
-             (Threshold 0.70)
-                   |
-             +-----+-----+
-             |           |
-          CACHE HIT   CACHE MISS
-             |           |
-             v           v
-        Retrieve      Gemini API
-        Cached          |
-        Answer          v
-             |       Generate Answer
-             |           |
-             |           v
-             |       SQLite Storage
-             |           |
-             +-----+-----+
-                   |
-                   v
-              Display Answer
+                 User Question
+                       |
+                       v
+              Streamlit Interface
+                       |
+                       v
+              Generate Embedding
+             (Sentence Transformers)
+                       |
+                       v
+                  FAISS Search
+                       |
+                       v
+              Similarity Comparison
+                (Threshold 0.70)
+                       |
+                 +-----+-----+
+                 |           |
+              CACHE HIT   CACHE MISS
+                 |           |
+                 v           v
+            Retrieve     Gemini API
+            Cached           |
+            Answer           v
+                 |       Generate Answer
+                 |           |
+                 |           v
+                 |      SQLite Storage
+                 |           |
+                 +-----+-----+
+                       |
+                       v
+                 Display Answer
 ```
 
 ### Processing Workflow
@@ -104,37 +104,51 @@ The application also provides an interactive Streamlit dashboard to monitor perf
 7. The new question, answer and embedding are stored in SQLite.
 8. The FAISS index is synchronized with the stored cache records.
 
+---
+
 ## 📸 Application Screenshots
 
-### 1. Home Dashboard
+### 1. Main Application
 
-The main interface provides access to the AI assistant, cache management and performance analytics.
+The main dashboard provides access to the AI assistant, cache management and performance analytics. It also supports Light and Dark themes.
 
-![Home Dashboard](screenshots/home.png)
+![Main Application](screenshots/main_application.png)
 
 ### 2. Cache HIT
 
-Retrieves an existing response when a semantically similar question is found.
+Retrieves an existing response when a semantically similar question is found, avoiding an unnecessary Gemini API call.
 
 ![Cache HIT](screenshots/cache_hit.png)
 
-### 3. Cache MISS
+### 3. Cache Management
 
-Generates a new response using Gemini AI when no sufficiently similar cached question exists.
-
-![Cache MISS](screenshots/cache_miss.png)
-
-### 4. Cache Management
-
-Allows users to search, view, update and delete stored cache records. Long answers can be expanded when needed.
+Provides an overview of stored cache records and allows users to search, update and delete records.
 
 ![Cache Management](screenshots/cache_management.png)
 
-### 5. Performance Analytics
+### 4. Stored Cache Records
 
-Displays cache hit rate, API calls saved, query statistics and response-time trends.
+Displays stored questions and their corresponding answers with expandable previews for viewing complete responses.
 
-![Performance Analytics](screenshots/analytics.png)
+![Stored Cache](screenshots/stored_cache.png)
+
+### 5. Update Cache
+
+Allows users to modify an existing cached answer and save the updated record.
+
+![Update Cache](screenshots/update_cache.png)
+
+### 6. Delete Cache
+
+Allows users to select and delete unwanted cache records with confirmation.
+
+![Delete Cache](screenshots/delete_cache.png)
+
+### 7. Performance Analytics
+
+Displays cache hit rate, total queries, cache hits, cache misses, Gemini API calls saved and response-time trends.
+
+![Performance Analytics](screenshots/performance_analytics.png)
 
 ---
 
@@ -186,11 +200,13 @@ semantic-cache-llm/
 ├── pipeline.py
 │
 ├── screenshots/
-│   ├── home.png
+│   ├── main_application.png
 │   ├── cache_hit.png
-│   ├── cache_miss.png
 │   ├── cache_management.png
-│   └── analytics.png
+│   ├── stored_cache.png
+│   ├── update_cache.png
+│   ├── delete_cache.png
+│   └── performance_analytics.png
 │
 ├── test_cache.py
 ├── test_database.py
@@ -206,6 +222,8 @@ semantic-cache-llm/
 ├── .gitignore
 └── README.md
 ```
+
+---
 
 ## ⚙️ Installation and Setup
 
@@ -257,9 +275,11 @@ streamlit run app.py
 
 The application will open in your local browser.
 
+---
+
 ## 🧪 Testing
 
-The project includes individual test scripts to validate the core functionality.
+The project includes individual test scripts to validate core functionality.
 
 Run the tests using:
 
@@ -273,6 +293,8 @@ python test_pipeline.py
 python test_update_delete.py
 ```
 
+---
+
 ## 🌐 Deployment
 
 The application is deployed using **Streamlit Community Cloud**.
@@ -282,6 +304,8 @@ The application is deployed using **Streamlit Community Cloud**.
 
 The Gemini API key is configured through Streamlit Cloud Secrets rather than being hardcoded into the application.
 
+---
+
 ## 🔮 Future Enhancements
 
 - LLM API cost estimation and optimization.
@@ -290,6 +314,8 @@ The Gemini API key is configured through Streamlit Cloud Secrets rather than bei
 - Persistent performance analytics across sessions.
 - FastAPI integration for API-based access.
 - Improved cache retrieval and response-time optimization.
+
+---
 
 ## 👩‍💻 Author
 
