@@ -112,43 +112,43 @@ The application also provides an interactive Streamlit dashboard for cache manag
 
 The main dashboard provides access to the AI assistant, cache management and performance analytics. It also supports Light and Dark themes.
 
-![Main Application](screenshots/main_application.png)
+![Main Application](Screenshots/main_application.png)
 
 ### 2. Cache HIT
 
 Retrieves an existing response when a semantically similar question is found, avoiding an unnecessary Gemini API call.
 
-![Cache HIT](screenshots/cache_hit.png)
+![Cache HIT](Screenshots/cache_hit.png)
 
 ### 3. Cache Management
 
 Provides an overview of stored cache records and allows users to search, update and delete records.
 
-![Cache Management](screenshots/cache_management.png)
+![Cache Management](Screenshots/cache_management.png)
 
 ### 4. Stored Cache Records
 
 Displays stored questions and their corresponding answers with expandable previews for viewing complete responses.
 
-![Stored Cache](screenshots/stored_cache.png)
+![Stored Cache](Screenshots/stored_cache.png)
 
 ### 5. Update Cache
 
 Allows users to modify an existing cached answer and save the updated record.
 
-![Update Cache](screenshots/update_cache.png)
+![Update Cache](Screenshots/update_cache.png)
 
 ### 6. Delete Cache
 
 Allows users to select and delete unwanted cache records with confirmation.
 
-![Delete Cache](screenshots/delete_cache.png)
+![Delete Cache](Screenshots/delete_cache.png)
 
 ### 7. Performance Analytics
 
 Displays cache hit rate, total queries, cache hits, cache misses, Gemini API calls saved and response-time trends.
 
-![Performance Analytics](screenshots/performance_analytics.png)
+![Performance Analytics](Screenshots/performance_analytics.png)
 
 ---
 
