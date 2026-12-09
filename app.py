@@ -31,7 +31,24 @@ cache = load_cache()
 
 
 # ==========================================
-# 3. APPLICATION HEADER
+# 3. INITIALIZE ANALYTICS
+# ==========================================
+
+if "cache_hits" not in st.session_state:
+    st.session_state.cache_hits = 0
+
+if "cache_misses" not in st.session_state:
+    st.session_state.cache_misses = 0
+
+if "response_times" not in st.session_state:
+    st.session_state.response_times = []
+
+if "gemini_calls" not in st.session_state:
+    st.session_state.gemini_calls = 0
+
+
+# ==========================================
+# 4. APPLICATION HEADER
 # ==========================================
 
 st.title("🧠 Semantic Cache for LLM Applications")
@@ -45,12 +62,13 @@ st.divider()
 
 
 # ==========================================
-# 4. CREATE APPLICATION TABS
+# 5. CREATE APPLICATION TABS
 # ==========================================
 
-ask_tab, manage_tab = st.tabs([
+ask_tab, manage_tab, analytics_tab = st.tabs([
     "💬 Ask Questions",
-    "🗄️ Cache Management"
+    "🗄️ Cache Management",
+    "📊 Performance Analytics"
 ])
 
 
@@ -80,6 +98,8 @@ with ask_tab:
             # Step 2: Check CACHE HIT
             if result["hit"]:
 
+                st.session_state.cache_hits += 1
+
                 st.success("CACHE HIT")
 
                 st.metric(
@@ -97,6 +117,8 @@ with ask_tab:
                     )
 
             else:
+
+                st.session_state.cache_misses += 1
 
                 st.warning("CACHE MISS")
 
@@ -117,6 +139,12 @@ with ask_tab:
                         gemini_end_time - gemini_start_time
                     )
 
+                    st.session_state.gemini_calls += 1
+
+                    st.session_state.response_times.append(
+                        gemini_time
+                    )
+
                     st.metric(
                         "Gemini Response Time",
                         f"{gemini_time:.2f} seconds"
@@ -133,6 +161,9 @@ with ask_tab:
                         )
 
                 except Exception as e:
+
+                    # Remove failed MISS from successful request count
+                    st.session_state.cache_misses -= 1
 
                     st.error(f"Error generating answer: {e}")
                     st.stop()
@@ -168,22 +199,14 @@ with manage_tab:
         "View, search, update and delete stored cache records."
     )
 
-    # Load latest records from SQLite
     records = load_all_cache()
-
-    # ======================================
-    # DASHBOARD STATISTICS
-    # ======================================
 
     total_records = len(records)
 
     col1, col2 = st.columns(2)
 
     with col1:
-        st.metric(
-            "Total Cache Records",
-            total_records
-        )
+        st.metric("Total Cache Records", total_records)
 
     with col2:
         st.metric(
@@ -193,10 +216,7 @@ with manage_tab:
 
     st.divider()
 
-    # ======================================
-    # SEARCH CACHE RECORDS
-    # ======================================
-
+    # SEARCH RECORDS
     st.subheader("🔍 Search Cache Records")
 
     search_text = st.text_input(
@@ -214,10 +234,7 @@ with manage_tab:
         f"Showing {len(filtered_records)} of {total_records} records"
     )
 
-    # ======================================
-    # DISPLAY ALL CACHE RECORDS
-    # ======================================
-
+    # DISPLAY RECORDS
     st.subheader("📋 Stored Cache Records")
 
     if filtered_records:
@@ -244,10 +261,7 @@ with manage_tab:
 
     st.divider()
 
-    # ======================================
-    # UPDATE CACHE RECORD
-    # ======================================
-
+    # UPDATE RECORD
     st.subheader("✏️ Update Cache Record")
 
     if records:
@@ -262,7 +276,6 @@ with manage_tab:
             key="update_question"
         )
 
-        # Find selected record
         selected_record = next(
             record for record in records
             if record["question"] == selected_question
@@ -318,10 +331,7 @@ with manage_tab:
 
     st.divider()
 
-    # ======================================
-    # DELETE CACHE RECORD
-    # ======================================
-
+    # DELETE RECORD
     st.subheader("🗑️ Delete Cache Record")
 
     if records:
@@ -336,10 +346,7 @@ with manage_tab:
             "I confirm that I want to delete this cache record."
         )
 
-        if st.button(
-            "Delete Selected Record",
-            type="secondary"
-        ):
+        if st.button("Delete Selected Record"):
 
             if confirm_delete:
 
@@ -367,12 +374,145 @@ with manage_tab:
 
         st.info("No records available to delete.")
 
-    # ======================================
-    # REFRESH DASHBOARD
-    # ======================================
-
     st.divider()
 
     if st.button("🔄 Refresh Dashboard"):
+
+        st.rerun()
+
+
+# ==========================================
+# TAB 3: PERFORMANCE ANALYTICS
+# ==========================================
+
+with analytics_tab:
+
+    st.subheader("📊 Cache Performance Analytics")
+
+    st.write(
+        "Monitor cache efficiency and Gemini API usage."
+    )
+
+    # GET ANALYTICS VALUES
+    hits = st.session_state.cache_hits
+    misses = st.session_state.cache_misses
+
+    total_queries = hits + misses
+
+    # CACHE HIT RATE
+    if total_queries > 0:
+
+        hit_rate = (hits / total_queries) * 100
+
+    else:
+
+        hit_rate = 0.0
+
+    # AVERAGE RESPONSE TIME
+    if st.session_state.response_times:
+
+        average_time = (
+            sum(st.session_state.response_times)
+            / len(st.session_state.response_times)
+        )
+
+    else:
+
+        average_time = 0.0
+
+    # GEMINI API CALLS SAVED
+    api_calls_saved = hits
+
+    # ======================================
+    # DISPLAY METRICS
+    # ======================================
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric("Total Queries", total_queries)
+
+    with col2:
+        st.metric("Cache HITs", hits)
+
+    with col3:
+        st.metric("Cache MISSes", misses)
+
+    col4, col5, col6 = st.columns(3)
+
+    with col4:
+        st.metric("Cache Hit Rate", f"{hit_rate:.2f}%")
+
+    with col5:
+        st.metric("Gemini API Calls Saved", api_calls_saved)
+
+    with col6:
+        st.metric(
+            "Average Gemini Response Time",
+            f"{average_time:.2f} sec"
+        )
+
+    st.divider()
+
+    # ======================================
+    # HIT VS MISS CHART
+    # ======================================
+
+    st.subheader("Cache HIT vs MISS")
+
+    st.bar_chart({
+        "Queries": {
+            "Cache HIT": hits,
+            "Cache MISS": misses
+        }
+    })
+
+    st.divider()
+
+    # ======================================
+    # CACHE HIT RATE
+    # ======================================
+
+    st.subheader("Cache Hit Rate")
+
+    st.progress(hit_rate / 100)
+
+    st.write(f"Cache Efficiency: {hit_rate:.2f}%")
+
+    st.divider()
+
+    # ======================================
+    # RESPONSE TIME CHART
+    # ======================================
+
+    st.subheader("Gemini Response Time History")
+
+    if st.session_state.response_times:
+
+        st.line_chart(
+            st.session_state.response_times
+        )
+
+    else:
+
+        st.info(
+            "No Gemini response-time data available yet. "
+            "Ask some new questions to collect data."
+        )
+
+    st.divider()
+
+    # ======================================
+    # RESET ANALYTICS
+    # ======================================
+
+    if st.button("🔄 Reset Analytics"):
+
+        st.session_state.cache_hits = 0
+        st.session_state.cache_misses = 0
+        st.session_state.response_times = []
+        st.session_state.gemini_calls = 0
+
+        st.success("Analytics reset successfully!")
 
         st.rerun()
